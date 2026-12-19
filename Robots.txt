@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://relchess.vercel.app/sitemap.xml
