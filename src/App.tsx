@@ -4209,8 +4209,16 @@ function ProfileView(p: any) {
     if (p.users.some((u: Rec) => u.value.username.toLowerCase() === name.toLowerCase())) { p.showToast('That username is taken — log in instead.'); setMode('continue'); return; }
     setBusy(true);
     try {
-      const { data: authData, error: authErr } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { username: name } } });
+      let { data: authData, error: authErr } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { username: name } } });
+      if (authErr && /already registered/i.test(authErr.message)) {
+        const signIn = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signIn.error) throw new Error('That email is registered but the password is wrong — use Log in with the right password.');
+        authData = signIn.data as any; authErr = null;
+        const existing = (await listRecs('users')).find((u: Rec) => u.value.authId === authData.user?.id);
+        if (existing) { await p.reloadAll(); p.setMeId(existing.id); p.showToast(`Welcome back, ${existing.value.username}!`); setBusy(false); return; }
+      }
       if (authErr) throw authErr;
+      if (!authData.session) { const signIn = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (!signIn.error) authData = signIn.data as any; }
       const rec = await createRec('users', {
         authId: authData.user?.id, username: name, email: email.trim(), displayName: name, avatar: '♟️', avatarUrl: '', bio: '', country: '',
         favOpening: '', favPlayer: '', banner: '#81b64c', showOnline: true,
