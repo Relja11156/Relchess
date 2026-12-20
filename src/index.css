@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#302e2b; --surface:#262421; --surface2:#2f2c29; --surface3:#3a3733;
+  --line:#45423e; --text:#f5f3f0; --muted:#b8b3ac; --faint:#8a857e;
+  --green:#81b64c; --green-dark:#6a9a3e; --green-deep:#4e7327;
+  --red:#e05252; --gold:#f0c040; --blue:#5b9bd5;
+}
+*{box-sizing:border-box}
+/* ---- Scrolling: the hosted frame does NOT scroll the page, so <main> is
+   the one real scroll container inside the fixed-height shell. Relying on
+   body scroll left tall screens (the 25-bot list) unreachable. ---- */
+html,body{
+  background:var(--bg);color:var(--text);margin:0;
+  height:100%;position:static;
+  overflow:hidden;
+  overscroll-behavior:none;touch-action:pan-y;
+}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+#root{height:100%;overflow:hidden}
+main{
+  overflow-y:auto;overflow-x:clip;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;min-height:0;
+}
+/* Any panel that scrolls internally: vertical touch scroll, no chaining trap */
+.scroll-panel,.overflow-y-auto{
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  touch-action:pan-y;overscroll-behavior:auto;min-height:0;
+}
+.font-display{font-family:Archivo,system-ui,sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#4c4944;border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+input,select,textarea{outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(129,182,76,.22)}
+@keyframes slidePiece{from{transform:translate(var(--dx),var(--dy))}to{transform:translate(0,0)}}
+@keyframes slidePop{from{transform:translate(var(--dx),var(--dy)) scale(.8)}to{transform:translate(0,0) scale(1)}}
+@keyframes ghostOut{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(.55)}}
+@keyframes dotIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes hlIn{from{opacity:0}to{opacity:1}}
+@keyframes checkPulse{0%{opacity:0;transform:scale(.55)}45%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes flashGood{0%{box-shadow:inset 0 0 0 5px rgba(129,182,76,.95)}100%{box-shadow:inset 0 0 0 5px rgba(129,182,76,0)}}
+.anim-fadeUp{animation:fadeUp .35s ease both}
+.anim-pop{animation:popIn .25s ease both}
+.shake-x{animation:shakeX .4s ease}
+.flash-good{animation:flashGood .75s ease both}
+.piece-anim{animation:slidePiece var(--anim-ms,180ms) cubic-bezier(.2,.8,.3,1) both;will-change:transform}
+.piece-pop-anim{animation:slidePop var(--anim-ms,180ms) cubic-bezier(.2,.8,.3,1) both;will-change:transform}
+.ghost-out{animation:ghostOut 120ms ease-out both;pointer-events:none}
+.dot-in{animation:dotIn 80ms ease-out both}
+.hl-in{animation:hlIn 180ms ease-out both}
+.check-pulse{animation:checkPulse 450ms ease-out both}
+/* touch-action:none ONLY on the chessboard itself, so dragging pieces
+   doesn't scroll but swiping anywhere else on the page does. */
+.board-wrap{container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;max-width:100%;min-width:0}
+.board-wrap svg{-webkit-user-drag:none;pointer-events:none}
+main .grid>*{min-width:0}
+main img,main svg{max-width:100%}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
+@keyframes badgePop{0%{opacity:0;transform:scale(.2) rotate(-14deg)}60%{opacity:1;transform:scale(1.25) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.badge-pop{animation:badgePop .32s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes tintIn{from{opacity:0}to{opacity:1}}
+.tint-in{animation:tintIn .18s ease both}
